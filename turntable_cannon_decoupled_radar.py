@@ -77,25 +77,19 @@ async def detect_target():
                     # note to myself: 0 is falsy, use `is None` instead of `not`
                     if target["first_detection_end"] is None:
                         target["first_detection_end"] = motor.absolute_position(RADAR_MOTOR)
-                        print(target)
                         # TODO: might be solved elsewhere now, but keep an eye out for TypeError: unsupported types for __add__: 'int', 'NoneType'
                         target["first_detection_middle"] = round((target["first_detection_end"] + target["first_detection_start"]) / 2)
-                        print("first detection:", target["first_detection_middle"])
                     else:
                         target["second_detection_end"] = motor.absolute_position(RADAR_MOTOR)
-                        print(target)
                         # TODO: might be solved elsewhere now, but keep an eye out for TypeError: unsupported types for __add__: 'int', 'NoneType'
                         target["second_detection_middle"] = round((target["second_detection_end"] + target["second_detection_start"]) / 2)
-                        print("second detection:", target["second_detection_middle"])
-                        print(target)
-                        # because math is not mathing when the target is behind
+                        # because math is not mathing when the target is behind:
                         if abs(target["first_detection_middle"]) >= 140 or abs(target["second_detection_middle"]) >= 140:
                             target["behind"] = True
                         else:
                             # TODO: might be solved elsewhere now, but keep an eye out for TypeError: unsupported types for __add__: 'int', 'NoneType'
                             target["calculated_position"] = round((target["second_detection_middle"] + target["first_detection_middle"]) / 2)
                             target["acquired"] = True
-                            print("final target:", target["calculated_position"])
         
 
 async def radar_sweep():
@@ -115,13 +109,10 @@ async def rotate_turret():
             await motor.run_for_degrees(TURRET_MOTOR, 540, CANNON_TURN_SPEED)
             await reset_target_state()
         elif target["acquired"] and not target["aimed_at"]:
-            print("target pos: ", target["calculated_position"])
-            print("initial yaw: ", motion_sensor.tilt_angles()[0])
             # times 3 because it takes 3 turns of the small cog for 1 turn of the turntable
             # TODO: explain negative value
             await motor.run_for_degrees(TURRET_MOTOR, target["calculated_position"]*-3, CANNON_TURN_SPEED)
             target["aimed_at"] = True
-            print("final yaw: ", motion_sensor.tilt_angles()[0])
 
 
 async def fire_cannon():
