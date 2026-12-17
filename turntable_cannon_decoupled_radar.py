@@ -1,4 +1,4 @@
-from hub import port, light, light_matrix, sound, motion_sensor
+from hub import port, light, light_matrix, sound
 import runloop, motor, distance_sensor, color
 
 # Ports
@@ -11,13 +11,16 @@ DISTANCE_SENSOR = port.A
 RADAR_EDGE_LEFT = -175
 RADAR_EDGE_RIGHT = 175
 RADAR_SPEED = 250
+TRIGGER_DISTANCE_MM = 700
 
 # Cannon settings
 CANNON_READY = 220
 CANNON_SHOT_CYCLE = 360
 CANNON_SHOT_SPEED = 1000
-CANNON_TURN_SPEED = 250
-TRIGGER_DISTANCE_MM = 700
+TURRET_SPEED = 250
+TURRET_GEAR_RATIO = 3 #small cog turns per 1 turntable turn
+TURRET_DIRECTION = -1 #clockwise cog turn --> counterclockwise turntable turn
+
 
 target = {
     "detecting": False,
@@ -106,12 +109,10 @@ async def rotate_turret():
     while True:
         await runloop.sleep_ms(1)
         if target["behind"]:
-            await motor.run_for_degrees(TURRET_MOTOR, 540, CANNON_TURN_SPEED)
+            await motor.run_for_degrees(TURRET_MOTOR, 180 * TURRET_GEAR_RATIO, TURRET_SPEED)
             await reset_target_state()
         elif target["acquired"] and not target["aimed_at"]:
-            # times 3 because it takes 3 turns of the small cog for 1 turn of the turntable
-            # TODO: explain negative value
-            await motor.run_for_degrees(TURRET_MOTOR, target["calculated_position"]*-3, CANNON_TURN_SPEED)
+            await motor.run_for_degrees(TURRET_MOTOR, target["calculated_position"] * TURRET_GEAR_RATIO * TURRET_DIRECTION, TURRET_SPEED)
             target["aimed_at"] = True
 
 
