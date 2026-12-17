@@ -36,7 +36,19 @@ target = {
     "behind": False
 }
 
-async def reset_target_state():
+
+def setup():
+    light.color(0, color.RED)
+    light.color(1, color.RED)
+    light_matrix.clear()
+
+
+def target_detected():
+    distance = distance_sensor.distance(DISTANCE_SENSOR)
+    return distance != -1 and distance <= TRIGGER_DISTANCE_MM # -1 means nothing detected
+
+
+def reset_target_state():
     target.update(
         {
             "detecting": False,
@@ -53,19 +65,13 @@ async def reset_target_state():
         }
     )
 
-async def setup():
-    light.color(0, color.RED)
-    light.color(1, color.RED)
-    light_matrix.clear()
-
 
 async def detect_target():
     while True:
         await runloop.sleep_ms(1)
-        distance = distance_sensor.distance(DISTANCE_SENSOR)
         if not target["acquired"] and not target["behind"]:
             if not target["detecting"]:
-                if distance != -1 and distance <= TRIGGER_DISTANCE_MM:# -1 means nothing detected
+                if target_detected():
                     sound.beep()
                     target["detecting"] = True
                     if target["first_detection_start"] is None:
@@ -73,7 +79,7 @@ async def detect_target():
                     else:
                         target["second_detection_start"] = motor.absolute_position(RADAR_MOTOR)
             else:
-                if distance != -1 and distance <= TRIGGER_DISTANCE_MM:
+                if target_detected():
                     sound.beep()
                 else:
                     target["detecting"] = False
@@ -96,7 +102,7 @@ async def detect_target():
         
 
 async def radar_sweep():
-    await setup()
+    setup()
     # TODO: when target["acquired"], move the sensor to 0 --> then maybe shoot only if still sensing
     while True:
         await runloop.sleep_ms(1)
@@ -110,7 +116,7 @@ async def rotate_turret():
         await runloop.sleep_ms(1)
         if target["behind"]:
             await motor.run_for_degrees(TURRET_MOTOR, 180 * TURRET_GEAR_RATIO, TURRET_SPEED)
-            await reset_target_state()
+            reset_target_state()
         elif target["acquired"] and not target["aimed_at"]:
             await motor.run_for_degrees(TURRET_MOTOR, target["calculated_position"] * TURRET_GEAR_RATIO * TURRET_DIRECTION, TURRET_SPEED)
             target["aimed_at"] = True
@@ -122,7 +128,7 @@ async def fire_cannon():
         await runloop.sleep_ms(1)
         if target["aimed_at"]:
             await motor.run_for_degrees(CANNON_MOTOR, CANNON_SHOT_CYCLE, CANNON_SHOT_SPEED)
-            await reset_target_state()
+            reset_target_state()
 
 
 runloop.run(radar_sweep(), detect_target(), rotate_turret(), fire_cannon())
