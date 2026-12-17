@@ -14,7 +14,7 @@ RADAR_SPEED = 250
 TRIGGER_DISTANCE_MM = 700
 
 # Cannon settings
-CANNON_READY = 220
+CANNON_READY = 210
 CANNON_SHOT_CYCLE = 360
 CANNON_SHOT_SPEED = 1000
 TURRET_SPEED = 250
@@ -120,11 +120,11 @@ async def rotate_turret():
 
 
 async def fire_cannon():
-    # TODO: make this faster by stretching and holding when target["acquired"]
+    await motor.run_to_absolute_position(CANNON_MOTOR, CANNON_READY, CANNON_SHOT_SPEED, stop=motor.HOLD, direction=motor.CLOCKWISE)
     while True:
-        await runloop.sleep_ms(1)
+        await runloop.sleep_ms(1)    
         if target["aimed_at"]:
-            await motor.run_for_degrees(CANNON_MOTOR, CANNON_SHOT_CYCLE, CANNON_SHOT_SPEED)
+            await motor.run_for_degrees(CANNON_MOTOR, CANNON_SHOT_CYCLE, CANNON_SHOT_SPEED, stop=motor.HOLD)
             reset_target_state()
 
 
