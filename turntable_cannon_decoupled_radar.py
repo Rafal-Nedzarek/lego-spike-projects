@@ -18,8 +18,8 @@ CANNON_READY = 220
 CANNON_SHOT_CYCLE = 360
 CANNON_SHOT_SPEED = 1000
 TURRET_SPEED = 250
-TURRET_GEAR_RATIO = 3 #small cog turns per 1 turntable turn
-TURRET_DIRECTION = -1 #clockwise cog turn --> counterclockwise turntable turn
+TURRET_GEAR_RATIO = 3 # small cog turns per 1 turntable turn
+TURRET_DIRECTION = -1 # clockwise cog turn --> counterclockwise turntable turn
 
 
 target = {
@@ -86,17 +86,14 @@ async def detect_target():
                     # note to myself: 0 is falsy, use `is None` instead of `not`
                     if target["first_detection_end"] is None:
                         target["first_detection_end"] = motor.absolute_position(RADAR_MOTOR)
-                        # TODO: might be solved elsewhere now, but keep an eye out for TypeError: unsupported types for __add__: 'int', 'NoneType'
                         target["first_detection_middle"] = round((target["first_detection_end"] + target["first_detection_start"]) / 2)
                     else:
                         target["second_detection_end"] = motor.absolute_position(RADAR_MOTOR)
-                        # TODO: might be solved elsewhere now, but keep an eye out for TypeError: unsupported types for __add__: 'int', 'NoneType'
                         target["second_detection_middle"] = round((target["second_detection_end"] + target["second_detection_start"]) / 2)
                         # because math is not mathing when the target is behind:
                         if abs(target["first_detection_middle"]) >= 140 or abs(target["second_detection_middle"]) >= 140:
                             target["behind"] = True
                         else:
-                            # TODO: might be solved elsewhere now, but keep an eye out for TypeError: unsupported types for __add__: 'int', 'NoneType'
                             target["calculated_position"] = round((target["second_detection_middle"] + target["first_detection_middle"]) / 2)
                             target["acquired"] = True
         
